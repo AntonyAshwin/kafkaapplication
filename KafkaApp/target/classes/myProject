@@ -1,0 +1,63 @@
+#
+# My Project - Kafka Commands for kafka.usecase.students topic
+#
+
+## Step 1: Log into the Kafka Container
+
+        docker exec -it kafka-broker /bin/bash
+
+## Step 2: Navigate to the Kafka Scripts directory (inside container)
+
+        cd /opt/kafka/bin
+
+## Step 3: Create the Topic
+
+        ./kafka-topics.sh \
+            --bootstrap-server localhost:9092 \
+            --create \
+            --topic kafka.usecase.students \
+            --partitions 2 \
+            --replication-factor 1
+
+## Step 4: Verify the Topic was Created
+
+        ./kafka-topics.sh \
+            --bootstrap-server localhost:9092 \
+            --topic kafka.usecase.students \
+            --describe
+
+## Step 5: Publish Messages using Console Producer (inside container)
+
+        ./kafka-console-producer.sh \
+            --bootstrap-server localhost:9092 \
+            --property "parse.key=true" \
+            --property "key.separator=:" \
+            --topic kafka.usecase.students
+
+        # Type messages in format:  key:value
+        # Example:
+        #   student1:Alice enrolled in Math
+        #   student2:Bob enrolled in Science
+        # Press Ctrl+C to exit
+
+## Step 6: Consume Messages using Console Consumer (inside container)
+
+        ./kafka-console-consumer.sh \
+            --bootstrap-server localhost:9092 \
+            --topic kafka.usecase.students \
+            --group usecase-consumer-group \
+            --property print.key=true \
+            --property key.separator=" = " \
+            --from-beginning
+
+        # Press Ctrl+C to exit
+
+## Step 7: Run Java Producer (from host terminal, in KafkaGettingStarted directory)
+
+        mvn exec:java -Dexec.mainClass="com.learning.kafkagettingstarted.chapter6.KafkaUseCaseProducer"
+
+## Step 8: Run Java Consumer (from host terminal, in KafkaGettingStarted directory)
+
+        mvn exec:java -Dexec.mainClass="com.learning.kafkagettingstarted.chapter6.KafkaUseCaseConsumer"
+
+        # Consumer runs continuously - press Ctrl+C to stop
